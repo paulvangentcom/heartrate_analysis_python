@@ -315,7 +315,7 @@ include an index column?'
         measures['breathingrate'] = np.nan
 
     if calc_freq:
-        working_data, measures = calc_fd_measures(method=freq_method, welch_wsize=240, square_spectrum=freq_square,
+        working_data, measures = calc_fd_measures(method=freq_method, welch_wsize=welch_wsize, square_spectrum=freq_square,
                                                   measures=measures, working_data=working_data)
 
     #report time if requested. Exclude from tests, output is untestable.
@@ -632,7 +632,7 @@ def process_rr(rr_list, threshold_rr=False, clean_rr=False,
                              measures = measures, working_data = working_data)
     if calc_freq:
         #compute freq measures
-        working_data, measures = calc_fd_measures(method=freq_method, welch_wsize=240, square_spectrum=square_spectrum,
+        working_data, measures = calc_fd_measures(method=freq_method, welch_wsize=welch_wsize, square_spectrum=square_spectrum,
                                                   measures=measures, working_data=working_data)
 
     #compute breathing
