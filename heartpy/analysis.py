@@ -23,7 +23,7 @@ __all__ = ['calc_rr',
            'calc_breathing']
 
 
-def calc_rr(peaklist, sample_rate, working_data={}):
+def calc_rr(peaklist, sample_rate, working_data=None):
     '''calculates peak-peak intervals
 
     Function that calculates the peak-peak data required for
@@ -65,13 +65,17 @@ def calc_rr(peaklist, sample_rate, working_data={}):
     Note that the list of peak-peak intervals is of length len(peaks) - 1
     the length of the differences is of length len(peaks) - 2
     '''
+    if working_data is None:
+        working_data = {}
+
     peaklist = np.array(peaklist) #cast numpy array to be sure or correct array type
 
     #delete first peak if within first 150ms (signal might start mid-beat after peak)
     if len(peaklist) > 0:
         if peaklist[0] <= ((sample_rate / 1000.0) * 150):
             peaklist = np.delete(peaklist, 0)
-            working_data['ybeat'] = np.delete(working_data['ybeat'], 0)
+            if 'ybeat' in working_data:
+                working_data['ybeat'] = np.delete(working_data['ybeat'], 0)
     working_data['peaklist'] = peaklist # Make sure, peaklist is always an np.array
 
     rr_list = (np.diff(peaklist) / sample_rate) * 1000.0
