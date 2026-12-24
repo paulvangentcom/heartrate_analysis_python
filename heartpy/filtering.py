@@ -276,8 +276,8 @@ def hampel_filter(data, filtsize=6):
     '''Detect outliers based on hampel filter
     
     Funcion that detects outliers based on a hampel filter.
-    The filter takes datapoint and six surrounding samples.
-    Detect outliers based on being more than 3std from window mean.
+    Replace high outliers more than three median absolute deviations above
+    the local median. Only complete, centered windows are evaluated.
     See:
     https://www.mathworks.com/help/signal/ref/hampel.html
     
@@ -290,7 +290,7 @@ def hampel_filter(data, filtsize=6):
         the filter size expressed the number of datapoints
         taken surrounding the analysed datapoint. a filtsize
         of 6 means three datapoints on each side are taken.
-        total filtersize is thus filtsize + 1 (datapoint evaluated)
+        Odd values are rounded down to keep the window symmetric.
 
     Returns
     -------
@@ -298,19 +298,16 @@ def hampel_filter(data, filtsize=6):
 
     Examples
     --------
-    >>> from .datautils import get_data, load_exampledata
-    >>> data, _ = load_exampledata(0)
-    >>> filtered = hampel_filter(data, filtsize = 6)
-    >>> print('%i, %i' %(data[1232], filtered[1232]))
-    497, 496
+    >>> hampel_filter([1, 1, 1, 20, 1, 1, 1])
+    array([1, 1, 1, 1, 1, 1, 1])
     '''
 
     #generate second list to prevent overwriting first
     #cast as array to be sure, in case list is passed
     output = np.copy(np.asarray(data)) 
     onesided_filt = filtsize // 2
-    for i in range(onesided_filt, len(data) - onesided_filt - 1):
-        dataslice = output[i - onesided_filt : i + onesided_filt]
+    for i in range(onesided_filt, len(data) - onesided_filt):
+        dataslice = output[i - onesided_filt : i + onesided_filt + 1]
         mad = MAD(dataslice)
         median = np.median(dataslice)
         if output[i] > median + (3 * mad):
