@@ -758,13 +758,10 @@ def calc_poincare(rr_list, rr_mask=[], measures={}, working_data={}):
     x_plus = []
     x_minus = []
 
-    for i in range(len(working_data['RR_masklist']) - 1):
-        if working_data['RR_masklist'][i] + working_data['RR_masklist'][i + 1] == 0:
-            #only add adjacent RR-intervals that are not rejected
-            x_plus.append(working_data['RR_list'][i])
-            x_minus.append(working_data['RR_list'][i + 1])
-        else:
-            pass
+    for i in range(len(rr_list) - 1):
+        if len(rr_mask) == 0 or (rr_mask[i] == 0 and rr_mask[i + 1] == 0):
+            x_plus.append(rr_list[i])
+            x_minus.append(rr_list[i + 1])
 
     #cast to arrays so we can do numerical work easily
     x_plus = np.asarray(x_plus)
