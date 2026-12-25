@@ -154,7 +154,7 @@ def update_rr(working_data={}):
     return working_data
 
 
-def calc_rr_segment(rr_source, b_peaklist):
+def calc_rr_segment(rr_source, b_peaklist, signed=False):
     '''calculates peak-peak differences for segmentwise processing
 
     Function that calculates rr-measures when analysing segmentwise
@@ -167,6 +167,9 @@ def calc_rr_segment(rr_source, b_peaklist):
 
     b_peaklist : 1d list or array
         list or array containing mask for peaklist.
+
+    signed : bool
+        Return signed differences for SDSD instead of their magnitudes.
 
     Returns
     -------
@@ -197,8 +200,10 @@ def calc_rr_segment(rr_source, b_peaklist):
     rr_list = [rr_source[i] for i in range(len(rr_source)) if b_peaklist[i] + b_peaklist[i+1] == 2]
     rr_mask = [0 if (b_peaklist[i] + b_peaklist[i+1] == 2) else 1 for i in range(len(rr_source))]
     rr_masked = np.ma.array(rr_source, mask=rr_mask)
-    rr_diff = np.abs(np.diff(rr_masked))
+    rr_diff = np.diff(rr_masked.astype(float))
     rr_diff = rr_diff[~rr_diff.mask]
+    if not signed:
+        rr_diff = np.abs(rr_diff)
     rr_sqdiff = np.power(rr_diff, 2)
 
     return rr_list, rr_diff, rr_sqdiff
@@ -374,7 +379,18 @@ def calc_ts_measures(rr_list, rr_diff, rr_sqdiff, measures={}, working_data={}):
 
     ##TODO:
     measures['sdnn'] = np.std(rr_list)
-    measures['sdsd'] = np.std(rr_diff)
+    # SDSD needs signs, whereas pNN20 and pNN50 use magnitudes.
+    # Retain gaps when the peak detector rejected intervening intervals.
+    if 'RR_list' in working_data and 'RR_masklist' in working_data:
+        intervals = np.ma.array(working_data['RR_list'], dtype=float,
+                                mask=working_data['RR_masklist'])
+        signed_diff = np.diff(intervals).compressed()
+    elif len(rr_diff) == len(rr_list) - 1:
+        signed_diff = np.diff(np.asarray(rr_list, dtype=float))
+    else:
+        signed_diff = rr_diff
+    measures['sdsd'] = np.std(signed_diff)
+    rr_diff = np.abs(rr_diff)
     measures['rmssd'] = np.sqrt(np.mean(rr_sqdiff))
     nn20 = rr_diff[np.where(rr_diff > 20.0)]
     nn50 = rr_diff[np.where(rr_diff > 50.0)]
