@@ -472,14 +472,14 @@ use either \'iqr\' or \'z-score\''
             pks_b = working_data['binary_peaklist'][int(np.where(peaklist == pks[0])[0]):
                                                     int(np.where(peaklist == pks[-1])[-1]) + 1]
             rr_list = (np.diff(pks) / sample_rate) * 1000.0
-            rr_list, rr_diff, rr_sqdiff = calc_rr_segment(rr_list, pks_b)
+            rr_list, rr_diff, rr_sqdiff = calc_rr_segment(rr_list, pks_b, signed=True)
             _, tmp = calc_ts_measures(rr_list, rr_diff, rr_sqdiff)
             for k in tmp.keys():
                 s_measures = append_dict(s_measures, k, tmp[k])
             s_measures = append_dict(s_measures, 'segment_indices', (i, ii))
             s_working_data = append_dict(s_working_data, 'segment_indices', (i, ii))
             s_working_data = append_dict(s_working_data, 'rr_list', rr_list)
-            s_working_data = append_dict(s_working_data, 'rr_diff', rr_diff)
+            s_working_data = append_dict(s_working_data, 'rr_diff', np.abs(rr_diff))
             s_working_data = append_dict(s_working_data, 'rr_sqdiff', rr_sqdiff)
             s_working_data = append_dict(s_working_data, 'peaklist', peaklist)
 
