@@ -170,6 +170,14 @@ def detect_peaks(hrdata, rol_mean, ma_perc, sample_rate, update_dict=True, worki
     >>> rol_mean = rolling_mean(data, windowsize = 0.75, sample_rate = 100.0)
     >>> wd = detect_peaks(data, rol_mean, ma_perc = 20, sample_rate = 100.0)
 
+    A single sample above threshold is a complete peak, even when another
+    peak follows it:
+
+    >>> peaks, _ = detect_peaks(np.array([0, 4, 0, 2, 3, 0]), np.ones(6),
+    ...                         0, 100, update_dict=False)
+    >>> list(map(int, peaks))
+    [1, 4]
+
     Now the peaklist has been appended to the working data dict. Let's look
     at the first five peak positions:
 
@@ -185,7 +193,7 @@ def detect_peaks(hrdata, rol_mean, ma_perc, sample_rate, update_dict=True, worki
     peaksx = np.where((hrdata > rol_mean))[0]
     peaksy = hrdata[peaksx]
     peakedges = np.concatenate((np.array([0]),
-                                (np.where(np.diff(peaksx) > 1)[0]),
+                                np.where(np.diff(peaksx) > 1)[0] + 1,
                                 np.array([len(peaksx)])))
     peaklist = []
 
