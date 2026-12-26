@@ -318,6 +318,9 @@ def outliers_modified_z(hrvalues):
     threshold = 3.5
     med = np.median(hrvalues)
     mean_abs_dev = MAD(hrvalues)
+    if mean_abs_dev == 0:
+        indices = np.flatnonzero(hrvalues != med).tolist()
+        return [med] * len(hrvalues), indices
     modified_z_result = 0.6745 * (hrvalues - med) / mean_abs_dev
     output = []
     replaced_indices = []
