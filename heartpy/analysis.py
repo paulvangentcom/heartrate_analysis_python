@@ -574,9 +574,10 @@ def calc_fd_measures(method='welch', welch_wsize=240, square_spectrum=False, mea
 
         # compute absolute power band measures (units of ms^2)
         df = frq[1] - frq[0]
-        measures['vlf'] = np.trapz(abs(psd[(frq >= 0.0033) & (frq < 0.04)]), dx=df)
-        measures['lf'] = np.trapz(abs(psd[(frq >= 0.04) & (frq < 0.15)]), dx=df)
-        measures['hf'] = np.trapz(abs(psd[(frq >= 0.15) & (frq < 0.4)]), dx=df)
+        trapezoid = np.trapezoid if hasattr(np, 'trapezoid') else np.trapz
+        measures['vlf'] = trapezoid(abs(psd[(frq >= 0.0033) & (frq < 0.04)]), dx=df)
+        measures['lf'] = trapezoid(abs(psd[(frq >= 0.04) & (frq < 0.15)]), dx=df)
+        measures['hf'] = trapezoid(abs(psd[(frq >= 0.15) & (frq < 0.4)]), dx=df)
         measures['lf/hf'] = measures['lf'] / measures['hf']
 
         measures['p_total'] = measures['vlf'] + measures['lf'] + measures['hf']
