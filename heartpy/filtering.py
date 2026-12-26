@@ -464,7 +464,7 @@ def smooth_signal(data, sample_rate, window_length=None, polyorder=3):
     '''
 
     if window_length == None:
-        window_length = sample_rate // 10
+        window_length = int(sample_rate // 10)
         
     if window_length % 2 == 0 or window_length == 0: window_length += 1
 
