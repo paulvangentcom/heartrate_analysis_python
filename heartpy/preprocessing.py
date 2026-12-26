@@ -55,6 +55,9 @@ def scale_data(data, lower=0, upper=1024):
     array([ 50.        ,  74.66666667,  99.33333333, 124.        ])
     '''
 
+    data = np.asarray(data)
+    if np.issubdtype(data.dtype, np.integer):
+        data = data.astype(float)
     rng = np.max(data) - np.min(data)
     minimum = np.min(data)
     data = (upper - lower) * ((data - minimum) / rng) + lower
