@@ -448,20 +448,21 @@ use either \'iqr\' or \'z-score\''
         for i, ii in slice_indices:
             try:
                 working_data, measures = process(hrdata[i:ii], sample_rate, **kwargs)
-                for k in measures.keys():
-                    s_measures = append_dict(s_measures, k, measures[k])
-                for k in working_data.keys():
-                    s_working_data = append_dict(s_working_data, k, working_data[k])
-                s_measures = append_dict(s_measures, 'segment_indices', (i, ii))
-                s_working_data = append_dict(s_working_data, 'segment_indices', (i, ii))
             except exceptions.BadSignalWarning:
-                if ignore_badsignalwarning:
-                    for k in measures.keys():
-                        s_measures = append_dict(s_measures, k, np.nan)
-                    for k in working_data.keys():
-                        s_working_data = append_dict(s_working_data, k, working_data[k])
-                else:
-                    pass
+                if not ignore_badsignalwarning:
+                    continue
+                working_data, measures = {}, {}
+
+            for output, values in ((s_measures, measures), (s_working_data, working_data)):
+                indices = output.setdefault('segment_indices', [])
+                # The first successful window may come after several bad ones.
+                for key in values:
+                    if key not in output:
+                        output[key] = [np.nan] * len(indices)
+                for key in output:
+                    if key != 'segment_indices':
+                        output[key].append(values.get(key, np.nan))
+                indices.append((i, ii))
 
     elif mode == 'fast':
         working_data, measures = process(hrdata, sample_rate, **kwargs)
